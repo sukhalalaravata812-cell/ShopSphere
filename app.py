@@ -1,3 +1,6 @@
+import os
+import uuid
+from werkzeug.utils import secure_filename
 import csv
 import io
 from flask import Flask,Response, render_template, redirect, url_for, session, request, flash, abort
@@ -29,6 +32,46 @@ login_manager.init_app(app)
 login_manager.login_view = 'login'
 
 ADMIN_EMAIL = 'admin@shopsphere.com'
+# =====================================
+# PRODUCT IMAGE UPLOAD CONFIGURATION
+# =====================================
+
+app.config['UPLOAD_FOLDER'] = os.path.join(
+    app.root_path,
+    'static',
+    'uploads',
+    'products'
+)
+
+app.config['MAX_CONTENT_LENGTH'] = 5 * 1024 * 1024
+
+ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'webp'}
+
+os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
+
+
+def allowed_file(filename):
+    return (
+        '.' in filename and
+        filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+    )
+
+
+def save_product_image(file):
+    if not file or file.filename == '':
+        return None
+
+    if not allowed_file(file.filename):
+        raise ValueError('Only JPG, JPEG, PNG and WEBP images are allowed.')
+
+    extension = secure_filename(file.filename).rsplit('.', 1)[1].lower()
+    filename = f"{uuid.uuid4().hex}.{extension}"
+
+    file.save(
+        os.path.join(app.config['UPLOAD_FOLDER'], filename)
+    )
+
+    return f"uploads/products/{filename}"
 
 
 # =====================================
@@ -555,7 +598,6 @@ def admin_dashboard():
 # =====================================
 # ADD PRODUCT
 # =====================================
-
 @app.route('/admin/add', methods=['GET', 'POST'])
 @admin_required
 def add_product():
@@ -564,7 +606,6 @@ def add_product():
 
         name = request.form.get('name', '').strip()
         price = request.form.get('price', '')
-        image = request.form.get('image', '').strip()
         description = request.form.get('description', '').strip()
         category = request.form.get('category', '').strip()
 
@@ -580,6 +621,15 @@ def add_product():
 
         if not name:
             flash('Product name is required.', 'error')
+            return redirect(url_for('add_product'))
+
+        image_file = request.files.get('image')
+
+        try:
+            image = save_product_image(image_file)
+
+        except ValueError as error:
+            flash(str(error), 'error')
             return redirect(url_for('add_product'))
 
         product = Product(
@@ -598,9 +648,7 @@ def add_product():
         return redirect(url_for('admin_dashboard'))
 
     return render_template('add_product.html')
-
-
-# =====================================
+    # =====================================
 # EDIT PRODUCT
 # =====================================
 
@@ -617,7 +665,6 @@ def edit_product(product_id):
 
         name = request.form.get('name', '').strip()
         price = request.form.get('price', '')
-        image = request.form.get('image', '').strip()
         description = request.form.get('description', '').strip()
         category = request.form.get('category', '').strip()
 
@@ -635,9 +682,21 @@ def edit_product(product_id):
             flash('Product name is required.', 'error')
             return redirect(url_for('edit_product', product_id=product.id))
 
+        image_file = request.files.get('image')
+
+        try:
+            new_image = save_product_image(image_file)
+
+        except ValueError as error:
+            flash(str(error), 'error')
+            return redirect(url_for('edit_product', product_id=product.id))
+
         product.name = name
         product.price = price
-        product.image = image
+
+        if new_image:
+            product.image = new_image
+
         product.description = description
         product.category = category
 
@@ -651,7 +710,6 @@ def edit_product(product_id):
         'edit_product.html',
         product=product
     )
-
 
 # =====================================
 # DELETE PRODUCT

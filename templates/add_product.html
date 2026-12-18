@@ -1,52 +1,112 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Add Product - ShopSphere</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+<html lang="en"> <head>     <meta charset="UTF-8">     <meta name="viewport" content="width=device-width, initial-scale=1.0">     <title>Add Product - ShopSphere</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+<style>
+    .image-preview-box {
+        width: 100%;
+        min-height: 200px;
+        border: 2px dashed #aaa;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 12px 0;
+        overflow: hidden;
+        background: #f8f8f8;
+    }
+
+    .image-preview-box img {
+        max-width: 100%;
+        max-height: 250px;
+        object-fit: contain;
+        display: none;
+    }
+
+    .preview-text {
+        color: #777;
+    }
+
+    .admin-form input[type="file"] {
+        padding: 12px;
+        cursor: pointer;
+    }
+</style>
+
 </head>
+
 <body>
 
-<nav class="navbar">
-    <div class="logo">ShopSphere</div>
-    <div class="nav-links">
-        <a href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
-    </div>
+<nav class="navbar">     <div class="logo">ShopSphere</div>
+
+<div class="nav-links">
+    <a href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
+</div>
+
 </nav>
 
 <section class="admin-form-section">
 
-    <form method="POST" class="admin-form">
+<form method="POST"
+      action="{{ url_for('add_product') }}"
+      enctype="multipart/form-data"
+      class="admin-form">
 
-        <h1>Add New Product</h1>
+    <h1>Add New Product</h1>
 
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% for category, message in messages %}
-                <div class="message {{ category }}">{{ message }}</div>
-            {% endfor %}
-        {% endwith %}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
 
-        <label>Product Name</label>
-        <input type="text" name="name" placeholder="Enter product name" required>
+    <label>Product Name</label>
+    <input type="text"
+           name="name"
+           placeholder="Enter product name"
+           required>
 
-        <label>Price</label>
-        <input type="number" name="price" placeholder="Enter price" min="0.01" step="0.01" required>
+    <label>Price (₹)</label>
+    <input type="number"
+           name="price"
+           placeholder="Enter price"
+           min="0.01"
+           step="0.01"
+           required>
 
-        <label>Product Image / Emoji</label>
-        <input type="text" name="image" placeholder="Example: 🎧">
+    <label>Product Image</label>
 
-        <label>Category</label>
-        <input type="text" name="category" placeholder="Example: Electronics">
+    <input type="file"
+           name="image"
+           id="productImage"
+           accept=".jpg,.jpeg,.png,.webp"
+           required>
 
-        <label>Description</label>
-        <textarea name="description" placeholder="Enter product description"></textarea>
+    <div class="image-preview-box">
+        <span class="preview-text" id="previewText">
+            Product image preview will appear here
+        </span>
 
-        <button type="submit">Add Product</button>
+        <img id="imagePreview" alt="Product Preview">
+    </div>
 
-    </form>
+    <label>Category</label>
+    <input type="text"
+           name="category"
+           placeholder="Example: Electronics">
+
+    <label>Description</label>
+    <textarea name="description"
+              placeholder="Enter product description"></textarea>
+
+    <button type="submit">Add Product</button>
+
+</form>
 
 </section>
 
-</body>
-</html>
+<script>     const imageInput = document.getElementById('productImage');     const imagePreview = document.getElementById('imagePreview');     const previewText = document.getElementById('previewText');      imageInput.addEventListener('change', function () {          const file = this.files[0];          if (file) {              const allowedTypes = [                 'image/jpeg',                 'image/png',                 'image/webp'             ];              if (!allowedTypes.includes(file.type)) {                 alert('Please select JPG, PNG or WEBP image.');                 this.value = '';                 imagePreview.style.display = 'none';                 previewText.style.display = 'block';                 return;             }              if (file.size > 5 * 1024 * 1024) {                 alert('Image size must be less than 5 MB.');                 this.value = '';                 imagePreview.style.display = 'none';                 previewText.style.display = 'block';                 return;             }              imagePreview.src = URL.createObjectURL(file);             imagePreview.style.display = 'block';             previewText.style.display = 'none';         }     }); </script>
+
+</body> </html>
