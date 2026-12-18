@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Product - ShopSphere</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="logo">ShopSphere</div>
+    <div class="nav-links">
+        <a href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
+    </div>
+</nav>
+
+<section class="admin-form-section">
+
+    <form method="POST" class="admin-form">
+
+        <h1>Edit Product</h1>
+
+        <label>Product Name</label>
+        <input type="text" name="name" value="{{ product.name }}" required>
+
+        <label>Price</label>
+        <input type="number" name="price" value="{{ product.price }}" min="0.01" step="0.01" required>
+
+        <label>Product Image / Emoji</label>
+        <input type="text" name="image" value="{{ product.image or '' }}">
+
+        <label>Category</label>
+        <input type="text" name="category" value="{{ product.category or '' }}">
+
+        <label>Description</label>
+        <textarea name="description">{{ product.description or '' }}</textarea>
+
+        <button type="submit">Update Product</button>
+
+    </form>
+
+</section>
+
+</body>
+</html>

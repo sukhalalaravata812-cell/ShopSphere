@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Manage Orders - ShopSphere</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .orders-section {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .admin-order-card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 15px;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .status-form {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .status-form select {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        .status-form button {
+            padding: 10px 20px;
+            background: #198754;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .order-total {
+            text-align: right;
+            font-size: 22px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 10px 20px;
+            background: #333;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .no-orders {
+            text-align: center;
+            padding: 50px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+
+        <div class="logo">ShopSphere Admin</div>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/admin">Dashboard</a>
+            <a href="/admin/orders">Orders</a>
+            <a href="/logout">Logout</a>
+        </div>
+
+    </nav>
+
+    <section class="orders-section">
+
+        <h1>Manage Customer Orders 📦</h1>
+
+        <a href="/admin" class="back-btn">
+            ← Back to Dashboard
+        </a>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <p style="padding:12px; background:#d4edda; color:#155724; border-radius:6px;">
+                    {{ message }}
+                </p>
+            {% endfor %}
+        {% endwith %}
+
+        {% if orders %}
+
+            {% for order in orders %}
+
+                <div class="admin-order-card">
+
+                    <div class="order-header">
+
+                        <div>
+                            <h2>Order #{{ order.id }}</h2>
+
+                            <p>
+                                Date:
+                                {{ order.order_date.strftime('%d-%m-%Y %I:%M %p') }}
+                            </p>
+
+                            <p>
+                                Customer:
+                                {{ order.user.username }}
+                            </p>
+
+                            <p>
+                                Email:
+                                {{ order.user.email }}
+                            </p>
+                        </div>
+
+                        <div>
+                            <h3>Status: {{ order.status }}</h3>
+                        </div>
+
+                    </div>
+
+                    <h3>Products</h3>
+
+                    {% for item in order.items %}
+
+                        <div class="order-item">
+
+                            <div>
+                                <strong>{{ item.product_name }}</strong>
+                                <p>Quantity: {{ item.quantity }}</p>
+                            </div>
+
+                            <div>
+                                ₹{{ item.subtotal }}
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                    <h3>Delivery Details</h3>
+
+                    <p><strong>Name:</strong> {{ order.full_name }}</p>
+                    <p><strong>Phone:</strong> {{ order.phone }}</p>
+                    <p><strong>Address:</strong> {{ order.address }}</p>
+                    <p><strong>City:</strong> {{ order.city }}</p>
+                    <p><strong>PIN:</strong> {{ order.pincode }}</p>
+
+                    <p>
+                        <strong>Payment Method:</strong>
+                        {{ order.payment_method }}
+                    </p>
+
+                    <div class="order-total">
+                        Total: ₹{{ order.total_amount }}
+                    </div>
+
+                    <hr>
+
+                    <h3>Update Order Status</h3>
+
+                    <form
+                        action="{{ url_for('update_order_status', order_id=order.id) }}"
+                        method="POST"
+                        class="status-form"
+                    >
+
+                        <select name="status" required>
+
+                            <option value="Pending"
+                                {% if order.status == 'Pending' %}selected{% endif %}>
+                                Pending
+                            </option>
+
+                            <option value="Processing"
+                                {% if order.status == 'Processing' %}selected{% endif %}>
+                                Processing
+                            </option>
+
+                            <option value="Shipped"
+                                {% if order.status == 'Shipped' %}selected{% endif %}>
+                                Shipped
+                            </option>
+
+                            <option value="Delivered"
+                                {% if order.status == 'Delivered' %}selected{% endif %}>
+                                Delivered
+                            </option>
+
+                            <option value="Cancelled"
+                                {% if order.status == 'Cancelled' %}selected{% endif %}>
+                                Cancelled
+                            </option>
+
+                        </select>
+
+                        <button type="submit">
+                            Update Status
+                        </button>
+
+                    </form>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="no-orders">
+                <h2>No Orders Found 😔</h2>
+                <p>Customer orders will appear here.</p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <footer>
+        <p>© 2026 ShopSphere. All Rights Reserved.</p>
+    </footer>
+
+</body>
+</html>

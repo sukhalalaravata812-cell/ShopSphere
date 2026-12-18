@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Orders - ShopSphere</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .orders-section {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .order-card {
+            background: white;
+            padding: 25px;
+            margin: 25px 0;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 15px;
+        }
+
+        .order-product {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .order-status {
+            display: inline-block;
+            padding: 7px 14px;
+            background: #fff3cd;
+            color: #856404;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .order-total {
+            text-align: right;
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        .empty-orders {
+            text-align: center;
+            padding: 50px 20px;
+        }
+
+        .shop-btn {
+            display: inline-block;
+            padding: 12px 25px;
+            background: #198754;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="logo">ShopSphere</div>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/cart">Cart</a>
+            <a href="/my-orders">My Orders</a>
+            <a href="/logout">Logout</a>
+        </div>
+    </nav>
+
+    <section class="orders-section">
+
+        <h1>My Orders 📦</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <p style="padding:12px; background:#d4edda; color:#155724; border-radius:6px;">
+                    {{ message }}
+                </p>
+            {% endfor %}
+        {% endwith %}
+
+        {% if orders %}
+
+            {% for order in orders %}
+
+                <div class="order-card">
+
+                    <div class="order-header">
+
+                        <div>
+                            <h2>Order #{{ order.id }}</h2>
+                            <p>
+                                Date: {{ order.order_date.strftime('%d-%m-%Y %I:%M %p') }}
+                            </p>
+                        </div>
+
+                        <div>
+                            <span class="order-status">
+                                {{ order.status }}
+                            </span>
+                        </div>
+
+                    </div>
+
+                    <h3>Ordered Products</h3>
+
+                    {% for item in order.items %}
+
+                        <div class="order-product">
+
+                            <div>
+                                <strong>{{ item.product_name }}</strong>
+                                <p>Quantity: {{ item.quantity }}</p>
+                            </div>
+
+                            <div>
+                                ₹{{ item.subtotal }}
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                    <h3>Delivery Details</h3>
+
+                    <p><strong>Name:</strong> {{ order.full_name }}</p>
+                    <p><strong>Phone:</strong> {{ order.phone }}</p>
+                    <p><strong>Address:</strong> {{ order.address }}</p>
+                    <p><strong>City:</strong> {{ order.city }}</p>
+                    <p><strong>PIN Code:</strong> {{ order.pincode }}</p>
+
+                    <p>
+                        <strong>Payment:</strong>
+                        {{ order.payment_method }}
+                    </p>
+
+                    <div class="order-total">
+                        Total: ₹{{ order.total_amount }}
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty-orders">
+
+                <h2>You haven't placed any orders yet! 😔</h2>
+
+                <p>Your orders will appear here.</p>
+
+                <a href="/" class="shop-btn">
+                    Start Shopping
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <footer>
+        <p>© 2026 ShopSphere. All Rights Reserved.</p>
+    </footer>
+
+</body>
+</html>

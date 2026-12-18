@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Product - ShopSphere</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="logo">ShopSphere</div>
+    <div class="nav-links">
+        <a href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
+    </div>
+</nav>
+
+<section class="admin-form-section">
+
+    <form method="POST" class="admin-form">
+
+        <h1>Add New Product</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="message {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <label>Product Name</label>
+        <input type="text" name="name" placeholder="Enter product name" required>
+
+        <label>Price</label>
+        <input type="number" name="price" placeholder="Enter price" min="0.01" step="0.01" required>
+
+        <label>Product Image / Emoji</label>
+        <input type="text" name="image" placeholder="Example: 🎧">
+
+        <label>Category</label>
+        <input type="text" name="category" placeholder="Example: Electronics">
+
+        <label>Description</label>
+        <textarea name="description" placeholder="Enter product description"></textarea>
+
+        <button type="submit">Add Product</button>
+
+    </form>
+
+</section>
+
+</body>
+</html>

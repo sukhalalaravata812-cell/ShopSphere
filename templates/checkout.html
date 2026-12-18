@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Checkout - ShopSphere</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .checkout-section {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .checkout-container {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 30px;
+        }
+
+        .checkout-form,
+        .order-summary {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+        }
+
+        .checkout-form input,
+        .checkout-form textarea,
+        .checkout-form select {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0 18px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        .checkout-form label {
+            font-weight: bold;
+        }
+
+        .place-order-btn {
+            width: 100%;
+            padding: 14px;
+            background: #198754;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .place-order-btn:hover {
+            background: #146c43;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .summary-total {
+            font-size: 21px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        @media(max-width: 700px) {
+            .checkout-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="logo">ShopSphere</div>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/cart">Cart</a>
+            <a href="/my-orders">My Orders</a>
+        </div>
+    </nav>
+
+    <section class="checkout-section">
+
+        <h1>Checkout 📦</h1>
+
+        <div class="checkout-container">
+
+            <!-- DELIVERY FORM -->
+
+            <div class="checkout-form">
+
+                <h2>Delivery Details</h2>
+
+                <form method="POST" action="{{ url_for('checkout') }}">
+
+                    <label>Full Name</label>
+                    <input type="text"
+                           name="full_name"
+                           placeholder="Enter your full name"
+                           required>
+
+                    <label>Phone Number</label>
+                    <input type="tel"
+                           name="phone"
+                           maxlength="10"
+                           placeholder="10 digit mobile number"
+                           required>
+
+                    <label>Full Address</label>
+                    <textarea name="address"
+                              rows="3"
+                              placeholder="House number, street, area"
+                              required></textarea>
+
+                    <label>City</label>
+                    <input type="text"
+                           name="city"
+                           placeholder="Enter city"
+                           required>
+
+                    <label>PIN Code</label>
+                    <input type="text"
+                           name="pincode"
+                           maxlength="6"
+                           placeholder="6 digit PIN code"
+                           required>
+
+                    <label>Payment Method</label>
+
+                    <select name="payment_method" required>
+                        <option value="Cash on Delivery">
+                            Cash on Delivery
+                        </option>
+
+                        <option value="UPI">
+                            UPI
+                        </option>
+                    </select>
+
+                    <button type="submit" class="place-order-btn">
+                        Place Order
+                    </button>
+
+                </form>
+
+            </div>
+
+
+            <!-- ORDER SUMMARY -->
+
+            <div class="order-summary">
+
+                <h2>Order Summary 🛒</h2>
+
+                {% for item in cart_items %}
+
+                <div class="summary-item">
+
+                    <div>
+                        <strong>{{ item.name }}</strong>
+                        <p>Quantity: {{ item.quantity }}</p>
+                    </div>
+
+                    <div>
+                        ₹{{ item.subtotal }}
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+                <div class="summary-total">
+                    Total: ₹{{ total }}
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <footer>
+        <p>© 2026 ShopSphere. All Rights Reserved.</p>
+    </footer>
+
+</body>
+</html>

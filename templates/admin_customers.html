@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Customers - ShopSphere</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            color: #222;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 20px;
+            text-decoration: none;
+            color: white;
+            background: #333;
+            padding: 10px 16px;
+            border-radius: 6px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        .search-btn {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .clear-btn {
+            background: #666;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+
+        .search-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .clear-btn:hover {
+            background: #444;
+        }
+
+        .result-text {
+            margin-bottom: 15px;
+            color: #555;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #222;
+            color: white;
+        }
+
+        tr:hover {
+            background: #f8f8f8;
+        }
+
+        .details {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            padding: 8px 12px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-right: 5px;
+        }
+
+        .delete {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .details:hover {
+            background: #1d4ed8;
+        }
+
+        .delete:hover {
+            background: #b91c1c;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 30px;
+            color: #777;
+        }
+
+        .has-orders {
+            color: #16a34a;
+            font-weight: bold;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 15px;
+                overflow-x: auto;
+            }
+
+            .search-box {
+                flex-wrap: wrap;
+            }
+
+            .search-box input {
+                min-width: 100%;
+            }
+
+            table {
+                min-width: 700px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="/admin" class="back">← Back to Dashboard</a>
+
+    <h1>Manage Customers</h1>
+
+    <!-- Customer Search -->
+    <form action="{{ url_for('admin_customers') }}"
+          method="GET"
+          class="search-box">
+
+        <input
+            type="text"
+            name="q"
+            placeholder="Search by username or email..."
+            value="{{ search }}"
+        >
+
+        <button type="submit" class="search-btn">
+            Search
+        </button>
+
+        <a href="{{ url_for('admin_customers') }}"
+           class="clear-btn">
+            Clear
+        </a>
+
+    </form>
+
+    <p class="result-text">
+        {% if search %}
+            Search results for: <strong>{{ search }}</strong>
+        {% else %}
+            All registered customers
+        {% endif %}
+
+        | Total Customers: <strong>{{ customers|length }}</strong>
+    </p>
+
+    <!-- Customers Table -->
+    <table>
+
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Total Orders</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for customer in customers %}
+
+            <tr>
+                <td>{{ customer.id }}</td>
+
+                <td>{{ customer.username }}</td>
+
+                <td>{{ customer.email }}</td>
+
+                <td>{{ customer.orders|length }}</td>
+
+                <td>
+                    <a
+                        href="{{ url_for('customer_details', user_id=customer.id) }}"
+                        class="details">
+                        View Details
+                    </a>
+
+                    {% if customer.orders|length > 0 %}
+
+                        <span class="has-orders">
+                            Has Orders
+                        </span>
+
+                    {% else %}
+
+                        <form
+                            action="{{ url_for('delete_customer', user_id=customer.id) }}"
+                            method="POST"
+                            style="display:inline;"
+                            onsubmit="return confirm('Are you sure you want to delete this customer?');">
+
+                            <button type="submit" class="delete">
+                                Delete
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+                </td>
+            </tr>
+
+            {% else %}
+
+            <tr>
+                <td colspan="5" class="no-results">
+                    No customers found!
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Shopping Cart - ShopSphere</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="logo">ShopSphere</div>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/cart">Cart</a>
+
+            {% if current_user.is_authenticated %}
+                <a href="/my-orders">My Orders</a>
+                <a href="/logout">Logout</a>
+            {% else %}
+                <a href="/login">Login</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <section class="cart-section">
+
+        <h1>Your Shopping Cart 🛒</h1>
+
+        {% if cart_items %}
+
+        <div class="cart-container">
+
+            {% for item in cart_items %}
+
+            <div class="cart-item">
+
+                <div class="cart-product">
+
+                    <div class="cart-image">
+                        {{ item.image }}
+                    </div>
+
+                    <div>
+                        <h3>{{ item.name }}</h3>
+                        <p>₹{{ item.price }}</p>
+                    </div>
+
+                </div>
+
+                <div class="quantity-controls">
+
+                    <form action="{{ url_for('decrease_quantity', product_id=item.id) }}"
+                          method="POST">
+                        <button type="submit" class="quantity-btn">−</button>
+                    </form>
+
+                    <span>{{ item.quantity }}</span>
+
+                    <form action="{{ url_for('increase_quantity', product_id=item.id) }}"
+                          method="POST">
+                        <button type="submit" class="quantity-btn">+</button>
+                    </form>
+
+                </div>
+
+                <div class="cart-subtotal">
+                    ₹{{ item.subtotal }}
+                </div>
+
+                <form action="{{ url_for('remove_from_cart', product_id=item.id) }}"
+                      method="POST">
+
+                    <button type="submit" class="remove-btn">
+                        Remove
+                    </button>
+
+                </form>
+
+            </div>
+
+            {% endfor %}
+
+            <div class="cart-total">
+
+                <h2>Total: ₹{{ total }}</h2>
+
+                {% if current_user.is_authenticated %}
+
+                    <a href="{{ url_for('checkout') }}" class="checkout-btn">
+                        Proceed to Checkout
+                    </a>
+
+                {% else %}
+
+                    <a href="{{ url_for('login') }}" class="checkout-btn">
+                        Login to Checkout
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-cart">
+
+            <h2>Your cart is empty 😔</h2>
+
+            <p>Add some products to get started!</p>
+
+            <a href="/" class="shop-btn">Continue Shopping</a>
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+    <footer>
+        <p>© 2026 ShopSphere. All Rights Reserved.</p>
+    </footer>
+
+</body>
+</html>
